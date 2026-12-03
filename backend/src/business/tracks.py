@@ -4,7 +4,8 @@ FEATURES = ("line_mm", "skip_pct", "offset_mm", "mass_g")
 MAX_RECORDS = 1600
 
 
-def prepare(rows):
+def normalize(rows):
+    """Validate one input version and return its sorted trials and scaled vectors."""
     if not 30 <= len(rows) <= MAX_RECORDS:
         raise ValueError(f"请提供 30 至 {MAX_RECORDS} 条同条件试带。")
     runs = sorted(rows, key=lambda row: row["sample_id"])
@@ -23,3 +24,4 @@ def prepare(rows):
         raise ValueError("所有轨迹指标的四分位距均为零，无法稳定提取工况。")
     scaled = (matrix[:, active] - median[active]) / iqr[active]
     return runs, scaled, {"table_speed": speed, "mesh": int(mesh)}, [key for key, use in zip(FEATURES, active) if use]
+

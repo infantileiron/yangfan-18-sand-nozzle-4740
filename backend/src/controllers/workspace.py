@@ -1,8 +1,10 @@
 from fastapi import Response
+from sqlalchemy import select
 
 from src.business.profile import PROFILE
 from src.config.settings import Session
-from src.schemas.resources import dataset_view, review_view, run_view
+from src.models.neighborhood import Neighborhood
+from src.schemas.resources import dataset_view, neighborhood_view, review_view, run_view
 from src.services import datasets, reviews, runs
 from src.utils.csv_data import render_csv
 
@@ -19,6 +21,14 @@ def dataset_csv(dataset_id):
         return Response(contents, media_type="text/csv", headers={
             "Content-Disposition": f'attachment; filename="{dataset_id}-input.csv"',
         })
+
+
+def neighborhoods():
+    with Session() as db:
+        return [
+            neighborhood_view(graph)
+            for graph in db.scalars(select(Neighborhood).order_by(Neighborhood.created_at.desc(), Neighborhood.id.desc()))
+        ]
 
 
 def run_details(run_id):

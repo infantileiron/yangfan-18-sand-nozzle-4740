@@ -11,6 +11,7 @@ class Run(Base):
     __tablename__ = "runs"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"), index=True)
+    neighborhood_id: Mapped[str | None] = mapped_column(ForeignKey("neighborhoods.id"), index=True)
     label: Mapped[str] = mapped_column(String(100))
     parameter: Mapped[float]
     actor: Mapped[str] = mapped_column(String(160))
@@ -19,6 +20,7 @@ class Run(Base):
     artifact: Mapped[str | None] = mapped_column(String(100))
     error: Mapped[str | None] = mapped_column(Text)
     lease: Mapped[str | None] = mapped_column(String(36))
+    worker: Mapped[str | None] = mapped_column(String(36))
     attempts: Mapped[int] = mapped_column(default=0)
     started_at: Mapped[datetime | None]
     finished_at: Mapped[datetime | None]

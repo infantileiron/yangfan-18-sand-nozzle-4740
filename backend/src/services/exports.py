@@ -30,11 +30,18 @@ def signed_download(run_id):
         if review is None or review.decision != Decision.APPROVE.value:
             raise HTTPException(409, "复核员签发后才能下载交接单。")
         selected = set(review.samples)
+        graph = run.result.get("neighborhood") or {}
         rows = [
-            {**row, "reviewer": review.reviewer, "review_note": review.note}
+            {
+                **row, "reviewer": review.reviewer, "review_note": review.note,
+                "neighborhood_id": graph.get("id"), "neighborhood_checksum": graph.get("checksum"),
+            }
             for row in run.result["rows"] if row["sample_id"] in selected
         ]
-        contents = render_csv(rows, result_keys() + ["reviewer", "review_note"], protect=True)
+        contents = render_csv(
+            rows, result_keys() + ["neighborhood_id", "neighborhood_checksum", "reviewer", "review_note"],
+            protect=True,
+        )
         return Response(
             "\ufeff" + contents,
             media_type="text/csv",

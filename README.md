@@ -36,6 +36,8 @@
 
 计算参数为 **可达距离最小斜率 xi**，取值 0.03 至 0.3，默认 0.08。在 `POST /api/runs` 的 JSON 中使用 `parameter` 字段传入。
 
+近邻计算只依赖缩放后的试带向量，与 xi 无关。所有指向同一输入版本（含再次导入的同一校验和）的计算单共用一份可达距离图：首个认领构建，其余等待其完成或直接复用。读数改动会生成新的向量指纹，因此另建一份近邻计算。构建按数据分块和排列顺序存档，中断后从最后一个检查点续算，已算妥的分块与已排好的点不重算；凑齐全部点前不会提取工况。每张单只用自己传入的 xi 从该图提取工况，分组、噪声与标样与独立全量 OPTICS 计算逐位一致。计算结果的 `result.neighborhood` 与运行摘要的 `neighborhood_id` 标明所用近邻计算及其来源（`built`/`reused`）。
+
 ## 一次当班交接
 
 1. 08:40 工位交来流屿_粗细试带_2026-11-25.csv。
@@ -75,7 +77,8 @@ API 使用 `http://127.0.0.1:19457`，接口定义为 `/openapi.json`。数据�
 | 获取 JWT | `POST /api/auth/login` | JSON 包含 `email` 和 `password`。后续请求传 `Authorization: Bearer <token>` |
 | 查看数据 | `GET /api/datasets` | 返回数据版本与校验和。附加 `/{dataset_id}/csv` 下载有效 CSV 样板 |
 | 导入数据 | `POST /api/datasets` | JSON 包含 `name` 与完整 CSV 字符串 `csv` |
-| 创建计算 | `POST /api/runs` | JSON 包含 `dataset_id`、`label`、`parameter`，返回计算 ID |
+| 创建计算 | `POST /api/runs` | JSON 包含 `dataset_id`、`label`、`parameter`，返回计算 ID。同一输入版本只建一份近邻图，多张计算单共用 |
+| 查近邻计算 | `GET /api/neighborhoods` | 返回共用近邻计算的编号、指纹、状态与进度 |
 | 取结果 | `GET /api/runs/{run_id}` | 等待 `succeeded` 或 `failed`，完成后附加 `/csv` 下载结果 |
 | 查业务交接建议 | `GET /api/domain/nozzle-consolidation/{run_id}` | 返回项目专用的工位、样本或处置摘要 |
 | 签审 | `POST /api/runs/{run_id}/review` | JSON 包含 `decision`、`samples`、`note` |

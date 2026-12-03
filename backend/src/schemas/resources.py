@@ -5,6 +5,16 @@ def utc(value: datetime | None):
     return value.replace(tzinfo=timezone.utc).isoformat() if value else None
 
 
+def neighborhood_view(graph):
+    return {
+        "id": graph.id, "dataset_id": graph.dataset_id, "checksum": graph.checksum,
+        "signature": graph.signature, "status": graph.status,
+        "total": graph.total, "progress": graph.progress,
+        "error": graph.error, "created_at": utc(graph.created_at),
+        "updated_at": utc(graph.updated_at), "finished_at": utc(graph.finished_at),
+    }
+
+
 def dataset_view(dataset, include_rows=False):
     item = {
         "id": dataset.id, "name": dataset.name, "count": len(dataset.rows),
@@ -17,7 +27,8 @@ def dataset_view(dataset, include_rows=False):
 
 def run_view(run, include_result=False):
     item = {
-        "id": run.id, "dataset_id": run.dataset_id, "label": run.label, "parameter": run.parameter,
+        "id": run.id, "dataset_id": run.dataset_id, "neighborhood_id": run.neighborhood_id,
+        "label": run.label, "parameter": run.parameter,
         "status": run.status, "error": run.error, "actor": run.actor,
         "created_at": utc(run.created_at), "started_at": utc(run.started_at),
         "finished_at": utc(run.finished_at),

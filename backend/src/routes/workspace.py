@@ -26,6 +26,7 @@ def import_dataset(body: Import, account=Depends(analyst)):
 
 router.add_api_route("/datasets/{dataset_id}", workspace.dataset_details, methods=["GET"])
 router.add_api_route("/datasets/{dataset_id}/csv", workspace.dataset_csv, methods=["GET"])
+router.add_api_route("/neighborhoods", workspace.neighborhoods, methods=["GET"])
 
 
 @router.get("/runs")
